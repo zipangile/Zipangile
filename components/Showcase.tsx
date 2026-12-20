@@ -54,6 +54,8 @@ const PRODUCTS: Work[] = [
     tag: "STUDIO TOOL // INTERNAL",
     body: "Our internal brand and document studio: the UbuntuPlay and Zipangile brand systems, proposal and toolkit generation, and the pipeline board the studio runs on. Password-gated and used by the team every day.",
     chips: ["Brand system", "Document generation", "Internal tool"],
+    image: "/images/showcase/toolkit-studio.jpg",
+    imageAlt: "Toolkit Studio — brand and document studio",
     note: "Internal — not public",
   },
 ];
@@ -117,6 +119,8 @@ const CLIENT_WORK: Work[] = [
     tag: "CLIENT // WEBSITE + ADMISSIONS",
     body: "Multipage website and admissions suite for a drone training company — course pages, application flow and payments. Currently in demo mode ahead of public launch, so there's no public link yet.",
     chips: ["Multipage website", "Admissions suite", "Pre-launch"],
+    image: "/images/showcase/hermes.jpg",
+    imageAlt: "Hermes Drones — training and admissions",
     note: "In demo — launching soon",
   },
 ];
