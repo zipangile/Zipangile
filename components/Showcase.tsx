@@ -50,6 +50,15 @@ const PRODUCTS: Work[] = [
     hrefLabel: "zilile.zipangile.tech",
   },
   {
+    name: "Birds of Zambia",
+    tag: "PRODUCT // NATURE TECH",
+    body: "Offline-first bird identification and citizen-science sightings for Zambia: on-device photo ID, an illustrated field guide and hotspot guide — built for miombo, floodplain and garden, with or without a network. Built and ready; public launch pending deployment.",
+    chips: ["Offline-first", "Photo ID", "Citizen science"],
+    image: "/images/showcase/birds-zambia.jpg",
+    imageAlt: "Birds of Zambia — every bird in Zambia, identified in your pocket",
+    note: "Built — launch pending",
+  },
+  {
     name: "Toolkit Studio",
     tag: "STUDIO TOOL // INTERNAL",
     body: "Our internal brand and document studio: the UbuntuPlay and Zipangile brand systems, proposal and toolkit generation, and the pipeline board the studio runs on. Password-gated and used by the team every day.",
@@ -90,6 +99,36 @@ const PUBLICATIONS: Work[] = [
     imageAlt: "Young Parent — family life, held gently",
     href: "https://youngparent.zipangile.tech",
     hrefLabel: "youngparent.zipangile.tech",
+  },
+  {
+    name: "The Word",
+    tag: "PUBLICATION // CHRISTIAN LIFE",
+    body: "A non-denominational Christian-life publication for Zambia — devotionals, testimonies, church and community life, and honest answers for everyday faith. Built and provisioned; public launch at theword.zipangile.tech is pending final deployment and reporting sync, so there is no public link yet.",
+    chips: ["Christian life", "Devotionals", "Pre-launch"],
+    image: "/images/showcase/the-word.jpg",
+    imageAlt: "The Word — Christian life, lived daily",
+    note: "Pre-launch — link coming",
+  },
+];
+
+const NETWORK_TOOLS: Work[] = [
+  {
+    name: "Ad Studio",
+    tag: "NETWORK TOOL // ADVERTISING",
+    body: "The advertiser console and ad delivery service for the Mainstream Publishing Network — campaigns across Zilile, Mainstream, Daily Zambian and Young Parent, with budgets, formats and measurement in one place. A network tool, not a public publication.",
+    chips: ["Ad delivery", "Campaign console", "Network tool"],
+    image: "/images/showcase/ad-studio.jpg",
+    imageAlt: "Ad Studio — make every impression count",
+    note: "Network tool — advertiser access",
+  },
+  {
+    name: "Publisher Hub",
+    tag: "NETWORK TOOL // NEWSROOM",
+    body: "The newsroom backbone behind the network: editorial identity, invitations, workflow from pitch to publish, live coverage and magazine editions — one system serving every publication. Internal tool, invitation-only.",
+    chips: ["Newsroom workflow", "Editions", "Internal tool"],
+    image: "/images/showcase/publisher-hub.jpg",
+    imageAlt: "Publisher Hub — one newsroom backbone, distinct public voices",
+    note: "Internal — invitation only",
   },
 ];
 
@@ -290,6 +329,22 @@ export default function Showcase() {
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {PUBLICATIONS.map((work, i) => (
                 <WorkCard key={work.name} work={work} accent={ACCENTS[(i + 1) % ACCENTS.length]} />
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-24">
+            <SectionHead
+              kicker="SHOWCASE // NETWORK TOOLS"
+              lines={[
+                { text: "THE TOOLS" },
+                { text: "BEHIND IT", accent: "ALL.", accentColor: "#14B8A6" },
+              ]}
+              intro="The publishing network runs on tools we built ourselves: Ad Studio sells and delivers the advertising, Publisher Hub runs the newsrooms. Network and internal tools — labelled as such, not public publications."
+            />
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {NETWORK_TOOLS.map((work, i) => (
+                <WorkCard key={work.name} work={work} accent={ACCENTS[(i + 2) % ACCENTS.length]} />
               ))}
             </div>
           </div>
