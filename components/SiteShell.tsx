@@ -2,6 +2,7 @@
 
 import React from "react";
 import Navbar from "./Navbar";
+import ToastProvider from "./Toasts";
 
 /**
  * SiteShell — persistent chrome across all pages.
@@ -13,9 +14,9 @@ export default function SiteShell({
   children: React.ReactNode;
 }) {
   return (
-    <>
+    <ToastProvider>
       <Navbar />
       {children}
-    </>
+    </ToastProvider>
   );
 }

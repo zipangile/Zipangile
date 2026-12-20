@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { ArrowRight, CheckCircle2, Loader2, Handshake } from "lucide-react";
+import { ArrowRight, Copy, Loader2, Handshake } from "lucide-react";
+import SuccessMark from "./SuccessMark";
+import { useToast } from "./Toasts";
 import CampaignHeadline from "./CampaignHeadline";
 
 const EQUITY_APPLICATION_URL =
@@ -52,6 +54,28 @@ export default function EquityApplicationForm() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [reference, setReference] = useState<string | null>(null);
 
+  const toast = useToast();
+
+  // Errors appear after blur, never while typing (reel 17).
+  function fieldError(k: keyof FormState, value: string): string | undefined {
+    if (k === "name" && !value.trim()) return "Please tell us your name.";
+    if (k === "contact") {
+      if (!value.trim()) return "We need an email or phone number.";
+      if (
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()) &&
+        !/^\+?[0-9\s-]{9,15}$/.test(value.trim())
+      )
+        return "That doesn't look like an email or phone number.";
+    }
+    if (k === "startup" && !value.trim()) return "What is your startup called?";
+    if (k === "stage" && !value) return "Pick the stage that fits best.";
+    if (k === "pitch" && value.trim().length < 30)
+      return "Give us a few sentences so we can take you seriously.";
+    if (k === "needs" && !value.trim())
+      return "Tell us what you need from Zipangile.";
+    return undefined;
+  }
+
   const set =
     (k: keyof FormState) =>
     (
@@ -59,27 +83,33 @@ export default function EquityApplicationForm() {
         HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
       >
     ) => {
-      setForm((f) => ({ ...f, [k]: e.target.value }));
-      setErrors((er) => ({ ...er, [k]: undefined }));
+      const value = e.target.value;
+      setForm((f) => ({ ...f, [k]: value }));
+      setErrors((er) => (er[k] ? { ...er, [k]: fieldError(k, value) } : er));
     };
+
+  const blur = (k: keyof FormState) => () => {
+    setErrors((er) => ({ ...er, [k]: fieldError(k, form[k]) }));
+  };
 
   function validate(): boolean {
     const er: Partial<FormState> = {};
-    if (!form.name.trim()) er.name = "Please tell us your name.";
-    if (!form.contact.trim()) er.contact = "We need an email or phone number.";
-    else if (
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.contact.trim()) &&
-      !/^\+?[0-9\s-]{9,15}$/.test(form.contact.trim())
-    )
-      er.contact = "That doesn't look like an email or phone number.";
-    if (!form.startup.trim()) er.startup = "What is your startup called?";
-    if (!form.stage) er.stage = "Pick the stage that fits best.";
-    if (form.pitch.trim().length < 30)
-      er.pitch = "Give us a few sentences so we can take you seriously.";
-    if (!form.needs.trim())
-      er.needs = "Tell us what you need from Zipangile.";
+    (Object.keys(form) as (keyof FormState)[]).forEach((k) => {
+      const msg = fieldError(k, form[k]);
+      if (msg) er[k] = msg;
+    });
     setErrors(er);
     return Object.keys(er).length === 0;
+  }
+
+  async function copyReference() {
+    if (!reference) return;
+    try {
+      await navigator.clipboard.writeText(reference);
+      toast({ title: "Reference copied", sub: reference });
+    } catch {
+      toast({ title: "Copy failed", sub: `Your reference is ${reference}` });
+    }
   }
 
   async function onSubmit(e: React.FormEvent) {
@@ -117,40 +147,48 @@ export default function EquityApplicationForm() {
     }
   }
 
-  const inputCls = "field px-4 py-3.5 text-[15px] w-full";
+  const inputCls = "field px-4 py-3";
   const labelCls = "field-label";
-  const errCls = "text-[#FF2E9A] text-xs mt-1.5";
+  const errCls = "field-error";
 
   if (reference) {
     return (
-      <section className="py-28 md:py-40 bg-[#0D0716] relative px-6">
-        <div className="max-w-2xl mx-auto text-center">
-          <CheckCircle2 className="w-16 h-16 text-[#14B8A6] mx-auto mb-8" />
-          <p className="font-mono text-xs text-[#14B8A6] tracking-[0.3em] uppercase mb-4">
+      <section className="relative bg-background px-6 py-24 md:py-32">
+        <div className="mx-auto max-w-2xl text-center">
+          <SuccessMark className="mx-auto mb-8 h-16 w-16 text-[#14B8A6]" label="Application received" />
+          <p className="mb-4 font-mono text-caption uppercase tracking-[0.3em] text-[#14B8A6]">
             APPLICATION RECEIVED
           </p>
-          <h2 className="font-display text-3xl md:text-5xl text-white mb-6">
+          <h2 className="font-display mb-6 text-heading text-white md:text-display">
             Thanks, {form.name.split(" ")[0]}.
           </h2>
-          <p className="text-white leading-relaxed mb-4">
+          <p className="mb-4 text-white">
             Your equity partnership application for{" "}
             <strong>{form.startup}</strong> is with us. Your reference is{" "}
             <span className="font-mono text-[#14B8A6]">{reference}</span>.
           </p>
-          <p className="text-white leading-relaxed">
+          <p className="mb-8 text-white">
             We read every application personally. If there is a fit, we will
             invite you to a founder conversation — usually within two weeks.
           </p>
+          <button
+            type="button"
+            onClick={copyReference}
+            className="btn-outline-white px-6 py-3 text-body"
+          >
+            <Copy className="h-4 w-4" />
+            Copy reference {reference}
+          </button>
         </div>
       </section>
     );
   }
 
   return (
-    <section id="apply" className="py-28 md:py-40 bg-[#0D0716] relative px-6">
+    <section id="apply" className="relative bg-background px-6 py-24 md:py-32">
       <div className="max-w-3xl mx-auto">
         <div className="text-center mb-12">
-          <p className="font-mono text-xs text-[#14B8A6] tracking-[0.3em] uppercase mb-4">
+          <p className="mb-4 font-mono text-caption uppercase tracking-[0.3em] text-[#14B8A6]">
             EQUITY PARTNERSHIP
           </p>
           <CampaignHeadline
@@ -161,7 +199,7 @@ export default function EquityApplicationForm() {
             ]}
             className="text-3xl md:text-6xl max-w-3xl mx-auto"
           />
-          <p className="text-base md:text-lg text-white leading-relaxed mt-6 max-w-2xl mx-auto">
+          <p className="mx-auto mt-8 max-w-[66ch] text-body text-white md:text-lead">
             A small number of partnerships each year where we take a stake and
             build with you long-term. Tell us about your startup — if there is
             a fit, we will invite you to a founder conversation.
@@ -177,26 +215,27 @@ export default function EquityApplicationForm() {
           ].map((s) => (
             <div
               key={s.n}
-              className="bg-[#190D2B] rounded-2xl p-6 border-t-4 border-t-[#14B8A6]"
+              className="card border-t-4 border-t-[#14B8A6] p-6"
             >
-              <p className="font-mono text-[11px] text-[#14B8A6] tracking-[0.2em] mb-2">
+              <p className="mb-2 font-mono text-caption tabular-nums tracking-[0.2em] text-[#14B8A6]">
                 STEP {s.n}
               </p>
-              <p className="text-white font-medium mb-1">{s.t}</p>
-              <p className="text-sm text-white">{s.d}</p>
+              <p className="mb-2 font-semibold text-white">{s.t}</p>
+              <p className="text-white">{s.d}</p>
             </div>
           ))}
         </div>
 
         <form
           onSubmit={onSubmit}
-          className="bg-[#190D2B] rounded-2xl p-6 md:p-12 border-t-4 border-t-[#14B8A6]"
+          noValidate
+          className={`card border-t-4 border-t-[#14B8A6] p-6 md:p-12 ${submitError ? "shake" : ""}`}
         >
           {/* Founder */}
-          <p className="font-mono text-[11px] tracking-[0.25em] uppercase text-[#14B8A6] mb-6">
+          <p className="mb-6 font-mono text-caption uppercase tracking-[0.25em] text-[#14B8A6]">
             The founder
           </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-10">
+          <div className="mb-12 grid grid-cols-1 gap-6 md:grid-cols-2">
             <div>
               <label htmlFor="eq-name" className={labelCls}>
                 Your name *
@@ -206,10 +245,15 @@ export default function EquityApplicationForm() {
                 className={inputCls}
                 value={form.name}
                 onChange={set("name")}
+                onBlur={blur("name")}
+                aria-invalid={errors.name ? true : undefined}
+                aria-describedby={errors.name ? "eq-name-error" : undefined}
                 placeholder="e.g. Mutinta Phiri"
                 autoComplete="name"
               />
-              {errors.name && <p className={errCls}>{errors.name}</p>}
+              {errors.name && (
+                  <p id="eq-name-error" className={errCls}>{errors.name}</p>
+                )}
             </div>
             <div>
               <label htmlFor="eq-contact" className={labelCls}>
@@ -220,18 +264,24 @@ export default function EquityApplicationForm() {
                 className={inputCls}
                 value={form.contact}
                 onChange={set("contact")}
+                onBlur={blur("contact")}
+                aria-invalid={errors.contact ? true : undefined}
+                aria-describedby={errors.contact ? "eq-contact-error" : undefined}
                 placeholder="you@startup.com / +260..."
                 autoComplete="email"
+                inputMode="email"
               />
-              {errors.contact && <p className={errCls}>{errors.contact}</p>}
+              {errors.contact && (
+                  <p id="eq-contact-error" className={errCls}>{errors.contact}</p>
+                )}
             </div>
           </div>
 
           {/* Startup */}
-          <p className="font-mono text-[11px] tracking-[0.25em] uppercase text-[#14B8A6] mb-6">
+          <p className="mb-6 font-mono text-caption uppercase tracking-[0.25em] text-[#14B8A6]">
             The startup
           </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+          <div className="mb-6 grid grid-cols-1 gap-6 md:grid-cols-2">
             <div>
               <label htmlFor="eq-startup" className={labelCls}>
                 Startup name *
@@ -241,13 +291,19 @@ export default function EquityApplicationForm() {
                 className={inputCls}
                 value={form.startup}
                 onChange={set("startup")}
+                onBlur={blur("startup")}
+                aria-invalid={errors.startup ? true : undefined}
+                aria-describedby={errors.startup ? "eq-startup-error" : undefined}
                 placeholder="e.g. AgroLink"
+                autoComplete="organization"
               />
-              {errors.startup && <p className={errCls}>{errors.startup}</p>}
+              {errors.startup && (
+                  <p id="eq-startup-error" className={errCls}>{errors.startup}</p>
+                )}
             </div>
             <div>
               <label htmlFor="eq-website" className={labelCls}>
-                Website <span className="opacity-60">(optional)</span>
+                Website <span>(optional)</span>
               </label>
               <input
                 id="eq-website"
@@ -255,35 +311,38 @@ export default function EquityApplicationForm() {
                 value={form.website}
                 onChange={set("website")}
                 placeholder="https://…"
+                type="url"
                 inputMode="url"
+                autoComplete="url"
               />
             </div>
           </div>
-          <div className="mb-5">
-            <p className={labelCls}>Stage *</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="mb-6">
+            <p id="eq-stage-label" className={labelCls}>Stage *</p>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2" role="group" aria-labelledby="eq-stage-label">
               {STAGES.map((s) => (
                 <button
                   key={s.id}
                   type="button"
+                  aria-pressed={form.stage === s.id}
                   onClick={() => {
                     setForm((f) => ({ ...f, stage: s.id }));
                     setErrors((er) => ({ ...er, stage: undefined }));
                   }}
-                  className={`text-left rounded-xl border p-4 ${
+                  className={`min-h-11 rounded-lg border p-4 text-left ${
                     form.stage === s.id
                       ? "border-[#14B8A6] bg-[#14B8A6]"
-                      : "border-white/15 bg-[#0D0716]"
+                      : "border-white/40 bg-background"
                   }`}
                 >
-                  <span className="text-[15px] font-medium text-white">{s.label}</span>
-                  <p className="text-xs text-white mt-1">{s.hint}</p>
+                  <span className="font-semibold text-white">{s.label}</span>
+                  <p className="mt-2 text-sm text-white">{s.hint}</p>
                 </button>
               ))}
             </div>
             {errors.stage && <p className={errCls}>{errors.stage}</p>}
           </div>
-          <div className="mb-5">
+          <div className="mb-6">
             <label htmlFor="eq-pitch" className={labelCls}>
               What are you building? *
             </label>
@@ -293,13 +352,18 @@ export default function EquityApplicationForm() {
               className={`${inputCls} resize-y`}
               value={form.pitch}
               onChange={set("pitch")}
+                onBlur={blur("pitch")}
+                aria-invalid={errors.pitch ? true : undefined}
+                aria-describedby={errors.pitch ? "eq-pitch-error" : undefined}
               placeholder="What it does, who it is for, and why it matters — a few sentences."
             />
-            {errors.pitch && <p className={errCls}>{errors.pitch}</p>}
+            {errors.pitch && (
+                  <p id="eq-pitch-error" className={errCls}>{errors.pitch}</p>
+                )}
           </div>
-          <div className="mb-10">
+          <div className="mb-12">
             <label htmlFor="eq-traction" className={labelCls}>
-              Traction <span className="opacity-60">(optional)</span>
+              Traction <span>(optional)</span>
             </label>
             <textarea
               id="eq-traction"
@@ -312,10 +376,10 @@ export default function EquityApplicationForm() {
           </div>
 
           {/* The ask */}
-          <p className="font-mono text-[11px] tracking-[0.25em] uppercase text-[#14B8A6] mb-6">
+          <p className="mb-6 font-mono text-caption uppercase tracking-[0.25em] text-[#14B8A6]">
             The ask
           </p>
-          <div className="mb-5">
+          <div className="mb-6">
             <label htmlFor="eq-needs" className={labelCls}>
               What do you need from Zipangile? *
             </label>
@@ -325,13 +389,18 @@ export default function EquityApplicationForm() {
               className={`${inputCls} resize-y`}
               value={form.needs}
               onChange={set("needs")}
+                onBlur={blur("needs")}
+                aria-invalid={errors.needs ? true : undefined}
+                aria-describedby={errors.needs ? "eq-needs-error" : undefined}
               placeholder="e.g. Build our MVP and act as technical co-founder for the first year."
             />
-            {errors.needs && <p className={errCls}>{errors.needs}</p>}
+            {errors.needs && (
+                  <p id="eq-needs-error" className={errCls}>{errors.needs}</p>
+                )}
           </div>
-          <div className="mb-5">
+          <div className="mb-6">
             <label htmlFor="eq-deck" className={labelCls}>
-              Pitch deck link <span className="opacity-60">(optional)</span>
+              Pitch deck link <span>(optional)</span>
             </label>
             <input
               id="eq-deck"
@@ -339,12 +408,13 @@ export default function EquityApplicationForm() {
               value={form.deck}
               onChange={set("deck")}
               placeholder="Google Drive, Dropbox, DocSend…"
+              type="url"
               inputMode="url"
             />
           </div>
           <div className="mb-8">
             <label htmlFor="eq-notes" className={labelCls}>
-              Anything else <span className="opacity-60">(optional)</span>
+              Anything else <span>(optional)</span>
             </label>
             <textarea
               id="eq-notes"
@@ -357,13 +427,13 @@ export default function EquityApplicationForm() {
           </div>
 
           {submitError && (
-            <p className="text-[#FF2E9A] text-sm mb-6">{submitError}</p>
+            <p className="field-error mb-6" role="alert">{submitError}</p>
           )}
 
           <button
             type="submit"
             disabled={submitting}
-            className="btn-brand w-full inline-flex items-center justify-center gap-2 px-8 py-4 text-[15px] disabled:opacity-50"
+            className="btn-brand w-full px-8 py-4 text-lead disabled:opacity-60"
           >
             {submitting ? (
               <>
@@ -378,7 +448,7 @@ export default function EquityApplicationForm() {
               </>
             )}
           </button>
-          <p className="text-center text-xs text-white mt-4">
+          <p className="mt-4 text-center text-sm text-white">
             Selective by design — we take on a small number of partnerships
             each year. We reply to every serious application.
           </p>

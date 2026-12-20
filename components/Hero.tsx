@@ -14,19 +14,21 @@ const BUILD_LINES = [
   { text: "● status: systems online", tone: "live" },
 ];
 
+/**
+ * Hero on the thirds grid (reel 04): headline + copy + CTAs own the
+ * left two-thirds on one alignment edge; the build-pipeline panel is
+ * the counterweight in the right third, grounded at the baseline.
+ * One accent (the white CTA); everything else stays quiet.
+ */
 export default function Hero() {
   return (
-    <section className="bg-[#9721FF] pt-32 md:pt-40 pb-20 md:pb-24 px-6">
-      <div className="max-w-4xl mx-auto w-full">
-        <div className="flex flex-col items-center text-center">
-          <div className="font-mono text-[11px] text-white border border-white/40 rounded-full px-5 py-2 mb-10 tracking-[0.3em] uppercase">
-            Studio // Systems Online
-          </div>
-
+    <section className="bg-[#9721FF] px-6 pb-24 pt-32 md:pt-40">
+      <div className="mx-auto grid w-full max-w-7xl items-end gap-12 lg:grid-cols-[2fr_1fr]">
+        <div>
           <div className="mb-8">
             <CampaignHeadline
               as="h1"
-              align="center"
+              align="left"
               lines={[
                 { text: "WE BUILD" },
                 { text: "DIGITAL" },
@@ -37,61 +39,58 @@ export default function Hero() {
             />
           </div>
 
-          <p className="text-base md:text-xl text-white max-w-2xl mb-12 leading-relaxed">
+          <p className="mb-8 max-w-[66ch] text-body text-white md:text-lead">
             Zipangile is a venture studio and engineering firm in Lusaka. We
             design and build MVPs, platforms, and offline-first systems for
             founders — and we engineer digital public goods for the next billion
             users.
           </p>
 
-          <div className="flex flex-col sm:flex-row items-center gap-4 mb-4 lg:mb-0">
-            <Link
-              href="/quote"
-              className="btn-white inline-flex items-center gap-2 px-8 py-4 text-sm"
-            >
+          {/* Primary CTA gets twice the clearance of any other gap */}
+          <div className="flex flex-col gap-4 pt-8 sm:flex-row sm:items-center">
+            <Link href="/quote" className="btn-white px-8 py-4 text-lead">
               Start your build
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="h-5 w-5" />
             </Link>
-            <Link
-              href="/services"
-              className="btn-outline-white px-8 py-4 text-sm"
-            >
+            <Link href="/services" className="btn-outline-white px-8 py-4 text-body">
               See what we build
             </Link>
           </div>
         </div>
 
-        {/* Build pipeline panel — flat dark card, no tilt, no blur. */}
-        <div className="w-full max-w-2xl mx-auto mt-16 lg:mt-20">
-          <div className="rounded-2xl bg-[#0D0716] overflow-hidden text-left">
-            <div className="flex items-center gap-2 px-5 py-3.5 border-b border-white/10">
-              <div className="flex gap-1.5">
-                <div className="w-2.5 h-2.5 rounded-full bg-[#FF5F57]" />
-                <div className="w-2.5 h-2.5 rounded-full bg-[#FEBC2E]" />
-                <div className="w-2.5 h-2.5 rounded-full bg-[#28C840]" />
+        {/* Build pipeline panel — the actual product, shown not described */}
+        <div className="w-full min-w-0">
+          <p className="sr-only">
+            Our build pipeline: scope locked with a fixed price agreed, design
+            system ready, offline-first core compiled, client handover
+            documented. Status: systems online.
+          </p>
+          <div
+            aria-hidden="true"
+            className="overflow-hidden rounded-3xl bg-background text-left shadow-lg"
+          >
+            <div className="flex items-center gap-2 border-b border-divider px-6 py-4">
+              <div className="flex gap-2">
+                <div className="h-2.5 w-2.5 rounded-full bg-[#FF5F57]" />
+                <div className="h-2.5 w-2.5 rounded-full bg-[#FEBC2E]" />
+                <div className="h-2.5 w-2.5 rounded-full bg-[#28C840]" />
               </div>
-              <div className="flex items-center gap-2 ml-3">
-                <Terminal className="w-3.5 h-3.5 text-white" />
-                <span className="font-mono text-[11px] text-white tracking-wider">
+              <div className="ml-4 flex min-w-0 items-center gap-2">
+                <Terminal className="h-4 w-4 shrink-0 text-white" />
+                <span className="font-mono text-caption tracking-wider text-white">
                   zipangile.studio — build pipeline
                 </span>
               </div>
             </div>
-            <div className="px-6 py-5 font-mono text-[13px] leading-[2.1]">
+            <div className="min-h-[13.5rem] px-6 py-6 font-mono text-sm leading-[2.1]">
               {BUILD_LINES.map((l, i) => (
                 <div
                   key={i}
-                  className={
-                    l.tone === "cmd"
-                      ? "text-white"
-                      : l.tone === "ok"
-                        ? "text-white"
-                        : "text-[#22C55E]"
-                  }
+                  className={l.tone === "live" ? "text-[#22C55E]" : "text-white"}
                 >
                   {l.text}
                   {i === BUILD_LINES.length - 1 && (
-                    <span className="inline-block w-[8px] h-[15px] bg-[#22C55E] ml-1.5 align-middle" />
+                    <span className="ml-2 inline-block h-[0.9375rem] w-2 align-middle bg-[#22C55E]" />
                   )}
                 </div>
               ))}

@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { CalendarCheck, CheckCircle2, Loader2, ArrowRight, ReceiptText } from "lucide-react";
+import { CalendarCheck, Copy, Loader2, ArrowRight, ReceiptText } from "lucide-react";
+import SuccessMark from "./SuccessMark";
+import { useToast } from "./Toasts";
 import { loadQuote, formatZMW, type SavedQuote } from "../lib/quoteCalculator";
 import CampaignHeadline from "./CampaignHeadline";
 
@@ -86,26 +88,58 @@ export default function BookingForm() {
     return () => window.removeEventListener("zipangile:quote-ready", onQuote);
   }, []);
 
+  const toast = useToast();
+
+  // Errors appear after blur, never while typing (reel 17). While typing
+  // we only clear an existing error once the value becomes valid.
+  function fieldError(k: keyof FormState, value: string): string | undefined {
+    if (k === "name" && !value.trim()) return "Please tell us your name.";
+    if (k === "contact") {
+      if (!value.trim()) return "We need an email or phone number to confirm.";
+      if (
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()) &&
+        !/^\+?[0-9\s-]{9,15}$/.test(value.trim())
+      )
+        return "That doesn't look like an email or phone number.";
+    }
+    if (k === "date") {
+      if (!value) return "Pick a preferred date.";
+      if (value < today) return "That date is in the past.";
+    }
+    return undefined;
+  }
+
   const set = (k: keyof FormState) => (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
   ) => {
-    setForm((f) => ({ ...f, [k]: e.target.value }));
-    setErrors((er) => ({ ...er, [k]: undefined }));
+    const value = e.target.value;
+    setForm((f) => ({ ...f, [k]: value }));
+    setErrors((er) =>
+      er[k] ? { ...er, [k]: fieldError(k, value) } : er
+    );
+  };
+
+  const blur = (k: keyof FormState) => () => {
+    setErrors((er) => ({ ...er, [k]: fieldError(k, form[k]) }));
   };
 
   function validate(): boolean {
     const er: Partial<FormState> = {};
-    if (!form.name.trim()) er.name = "Please tell us your name.";
-    if (!form.contact.trim()) er.contact = "We need an email or phone number to confirm.";
-    else if (
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.contact.trim()) &&
-      !/^\+?[0-9\s-]{9,15}$/.test(form.contact.trim())
-    )
-      er.contact = "That doesn't look like an email or phone number.";
-    if (!form.date) er.date = "Pick a preferred date.";
-    else if (form.date < today) er.date = "That date is in the past.";
+    (Object.keys(form) as (keyof FormState)[]).forEach((k) => {
+      const msg = fieldError(k, form[k]);
+      if (msg) er[k] = msg;
+    });
     setErrors(er);
     return Object.keys(er).length === 0;
+  }
+
+  async function copyReference(ref: string) {
+    try {
+      await navigator.clipboard.writeText(ref);
+      toast({ title: "Reference copied", sub: ref });
+    } catch {
+      toast({ title: "Copy failed", sub: `Your reference is ${ref}` });
+    }
   }
 
   async function onSubmit(e: React.FormEvent) {
@@ -162,14 +196,14 @@ export default function BookingForm() {
   // Confirmation emails are sent by the booking service now that the form
   // posts to the Hub — no manual "confirm via email" step needed.
 
-  const inputCls = "field px-4 py-3.5 text-[15px]";
+  const inputCls = "field px-4 py-3";
   const labelCls = "field-label";
 
   return (
-    <section id="booking" className="py-28 md:py-40 bg-[#0D0716] relative px-6">
+    <section id="booking" className="relative bg-background px-6 py-24 md:py-32">
       <div className="max-w-4xl mx-auto">
-        <div className="text-center mb-14 md:mb-16">
-          <p className="font-mono text-xs text-[#3B82F6] tracking-[0.3em] uppercase mb-4">
+        <div className="mb-12 text-center md:mb-16">
+          <p className="mb-4 font-mono text-caption uppercase tracking-[0.3em] text-[#3B82F6]">
             BOOKING
           </p>
           <CampaignHeadline
@@ -180,7 +214,7 @@ export default function BookingForm() {
             ]}
             className="text-3xl md:text-6xl"
           />
-          <p className="text-base md:text-lg text-white leading-relaxed mt-6 max-w-2xl mx-auto">
+          <p className="mx-auto mt-8 max-w-[66ch] text-body text-white md:text-lead">
             Pick a service and a date that suits you. We confirm the slot
             within two working days, then send a payment link — mobile money or
             card. No payment is taken until your slot is confirmed.
@@ -188,20 +222,48 @@ export default function BookingForm() {
         </div>
 
         {booking ? (
-          <div className="rounded-2xl bg-[#9721FF] p-8 md:p-12 text-center">
-            <CheckCircle2 className="w-12 h-12 text-white mx-auto mb-6" />
-            <h3 className="text-2xl md:text-3xl font-bold text-white tracking-tight mb-3">
+          <div className="rounded-3xl bg-[#9721FF] p-8 text-center shadow-lg md:p-12">
+            <SuccessMark className="mx-auto mb-6 h-16 w-16 text-white" label="Booking received" />
+            <h3 className="mb-4 text-title font-semibold tracking-tight text-white md:text-heading">
               Booking received.
             </h3>
-            <p className="text-white leading-relaxed max-w-xl mx-auto mb-8">
+            <p className="mx-auto mb-8 max-w-[66ch] text-white">
               Your reference is{" "}
-              <span className="font-mono text-white tracking-wider">{booking.reference}</span>.
-              We&apos;ll confirm <strong className="font-medium">{booking.date}</strong>{" "}
-              for <strong className="font-medium">{booking.service.split(" — ")[0]}</strong>{" "}
-              within two working days at <strong className="font-medium">{booking.contact}</strong>.
+              <span className="font-mono tracking-wider text-white">{booking.reference}</span>.
+              We&apos;ll confirm <strong className="font-semibold tabular-nums">{booking.date}</strong>{" "}
+              for <strong className="font-semibold">{booking.service.split(" — ")[0]}</strong>{" "}
+              within two working days at <strong className="font-semibold">{booking.contact}</strong>.
             </p>
+            {/* Visible status: a timeline, not a toast (reel 20) */}
+            <ol className="mx-auto mb-8 flex max-w-xl flex-col gap-2 text-left">
+              {[
+                "Request received — you are here",
+                "We confirm your slot within two working days",
+                "Payment link sent — mobile money or card, only after confirmation",
+              ].map((step, i) => (
+                <li key={step} className="flex items-center gap-4 text-white">
+                  <span
+                    aria-hidden="true"
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-mono text-sm tabular-nums ${
+                      i === 0 ? "bg-white font-semibold text-[#9721FF]" : "border border-white/55"
+                    }`}
+                  >
+                    {i + 1}
+                  </span>
+                  {step}
+                </li>
+              ))}
+            </ol>
+            <button
+              type="button"
+              onClick={() => copyReference(booking.reference)}
+              className="btn-outline-white mb-8 px-6 py-3 text-body"
+            >
+              <Copy className="h-4 w-4" />
+              Copy reference {booking.reference}
+            </button>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <p className="font-mono text-[11px] text-white tracking-[0.15em] uppercase">
+              <p className="font-mono text-caption uppercase tracking-[0.15em] text-white">
                 {/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(booking.contact)
                   ? "A confirmation is on its way — check your inbox"
                   : `We'll reach out to you at ${booking.contact}`}
@@ -216,7 +278,7 @@ export default function BookingForm() {
                   setBooking(null);
                   setForm({ name: "", contact: "", service: SERVICE_OPTIONS[0], date: "", notes: "" });
                 }}
-                className="text-[13px] font-mono tracking-wider uppercase text-white underline underline-offset-4"
+                className="inline-flex min-h-11 items-center font-mono text-sm uppercase tracking-wider text-white underline underline-offset-4"
               >
                 Make another booking
               </button>
@@ -225,14 +287,14 @@ export default function BookingForm() {
         ) : (
           <form
             onSubmit={onSubmit}
-            className="bg-[#190D2B] rounded-2xl p-8 md:p-12 border-t-4 border-t-[#3B82F6]"
+            className={`card border-t-4 border-t-[#3B82F6] p-8 md:p-12 ${submitError ? "shake" : ""}`}
             noValidate
           >
             {quote && (
-              <div className="flex items-center gap-4 rounded-xl border border-white/20 bg-[#0D0716] px-5 py-4 mb-8">
+              <div className="mb-8 flex items-center gap-4 rounded-lg border border-divider bg-background px-6 py-4">
                 <ReceiptText className="w-5 h-5 text-white shrink-0" />
                 <div className="text-sm">
-                  <span className="font-mono text-white tracking-wider">{quote.reference}</span>
+                  <span className="font-mono tracking-wider text-white">{quote.reference}</span>
                   <span className="text-white">
                     {" "}· {quote.breakdown.baseLabel} · {formatZMW(quote.breakdown.low)}–
                     {formatZMW(quote.breakdown.high)} — attached to this booking.
@@ -248,12 +310,18 @@ export default function BookingForm() {
                 <input
                   id="bk-name"
                   type="text"
+                  autoComplete="name"
                   value={form.name}
                   onChange={set("name")}
+                  onBlur={blur("name")}
+                  aria-invalid={errors.name ? true : undefined}
+                  aria-describedby={errors.name ? "bk-name-error" : undefined}
                   placeholder="e.g. Chanda Mwila"
                   className={inputCls}
                 />
-                {errors.name && <p className="text-[#FF2E9A] text-xs mt-2">{errors.name}</p>}
+                {errors.name && (
+                  <p id="bk-name-error" className="field-error">{errors.name}</p>
+                )}
               </div>
               <div>
                 <label htmlFor="bk-contact" className={labelCls}>
@@ -262,12 +330,19 @@ export default function BookingForm() {
                 <input
                   id="bk-contact"
                   type="text"
+                  inputMode="email"
+                  autoComplete="email"
                   value={form.contact}
                   onChange={set("contact")}
+                  onBlur={blur("contact")}
+                  aria-invalid={errors.contact ? true : undefined}
+                  aria-describedby={errors.contact ? "bk-contact-error" : undefined}
                   placeholder="you@example.com or 0977 123 456"
                   className={inputCls}
                 />
-                {errors.contact && <p className="text-[#FF2E9A] text-xs mt-2">{errors.contact}</p>}
+                {errors.contact && (
+                  <p id="bk-contact-error" className="field-error">{errors.contact}</p>
+                )}
               </div>
             </div>
 
@@ -280,7 +355,7 @@ export default function BookingForm() {
                   id="bk-service"
                   value={form.service}
                   onChange={set("service")}
-                  className={`${inputCls} appearance-none`}
+                  className={`${inputCls} appearance-none tabular-nums`}
                 >
                   {SERVICE_OPTIONS.map((s) => (
                     <option key={s} value={s}>
@@ -299,9 +374,14 @@ export default function BookingForm() {
                   value={form.date}
                   min={today}
                   onChange={set("date")}
-                  className={`${inputCls} [color-scheme:dark]`}
+                  onBlur={blur("date")}
+                  aria-invalid={errors.date ? true : undefined}
+                  aria-describedby={errors.date ? "bk-date-error" : undefined}
+                  className={`${inputCls} tabular-nums [color-scheme:dark]`}
                 />
-                {errors.date && <p className="text-[#FF2E9A] text-xs mt-2">{errors.date}</p>}
+                {errors.date && (
+                  <p id="bk-date-error" className="field-error">{errors.date}</p>
+                )}
               </div>
             </div>
 
@@ -322,7 +402,7 @@ export default function BookingForm() {
             <button
               type="submit"
               disabled={submitting}
-              className="btn-brand w-full inline-flex items-center justify-center gap-2.5 px-8 py-4 text-[15px] disabled:opacity-60"
+              className="btn-brand w-full px-8 py-4 text-lead disabled:opacity-60"
             >
               {submitting ? (
                 <>
@@ -339,12 +419,12 @@ export default function BookingForm() {
             </button>
 
             {submitError && (
-              <p className="text-[#FF2E9A] text-sm mt-4 text-center" role="alert">
+              <p className="field-error mt-4 text-center" role="alert">
                 {submitError}
               </p>
             )}
 
-            <p className="font-mono text-[11px] text-white tracking-[0.15em] uppercase text-center mt-6">
+            <p className="mt-6 text-center font-mono text-caption uppercase tracking-[0.15em] text-white">
               No payment now — we confirm first, then send a payment link
             </p>
           </form>

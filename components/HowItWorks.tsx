@@ -38,10 +38,10 @@ const STEPS = [
 
 export default function HowItWorks() {
   return (
-    <section id="process" className="py-24 md:py-32 bg-[#0D0716] relative px-6 border-t border-white/10">
+    <section id="process" className="relative border-t border-divider bg-background px-6 py-24 md:py-32">
       <div className="max-w-7xl mx-auto">
-        <div className="mb-16 md:mb-20">
-          <p className="font-mono text-xs text-[#FF2E9A] tracking-widest uppercase mb-4">
+        <div className="mb-16">
+          <p className="mb-4 font-mono text-caption uppercase tracking-widest text-[#FF2E9A]">
             HOW IT WORKS
           </p>
           <CampaignHeadline
@@ -55,7 +55,7 @@ export default function HowItWorks() {
         </div>
 
         <div className="relative">
-          <div className="hidden lg:block absolute top-6 left-0 right-0 h-px bg-white/10 pointer-events-none" />
+          <div className="pointer-events-none absolute left-0 right-0 top-6 hidden h-px bg-divider lg:block" />
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-6">
             {STEPS.map((s) => (
               <div key={s.n} className="relative">
@@ -63,12 +63,12 @@ export default function HowItWorks() {
                   className="w-12 h-12 rounded-full flex items-center justify-center mb-6 relative z-10"
                   style={{ background: s.accent }}
                 >
-                  <span className="font-mono text-sm text-white">{s.n}</span>
+                  <span className="font-mono text-sm tabular-nums text-white">{s.n}</span>
                 </div>
-                <h3 className="text-lg font-bold text-white mb-2 font-sans tracking-tight">
+                <h3 className="mb-2 text-lead font-semibold tracking-tight text-white">
                   {s.title}
                 </h3>
-                <p className="text-sm text-white leading-relaxed">
+                <p className="text-white">
                   {s.body}
                 </p>
               </div>

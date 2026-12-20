@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Righteous, Inter, Anton } from "next/font/google";
 import "./globals.css";
 import SiteShell from "../components/SiteShell";
@@ -25,13 +25,45 @@ const anton = Anton({
   display: "swap",
 });
 
+const TITLE = "Zipangile | Venture Studio & Engineering — Lusaka";
+const DESCRIPTION =
+  "Zipangile is a venture studio and engineering firm in Lusaka, Zambia. Scope your idea into an instant quote, book a consultation, and let us build your MVP, platform, or offline-first system.";
+
+export const viewport: Viewport = {
+  themeColor: "#0D0716",
+};
+
 export const metadata: Metadata = {
-  title: "Zipangile | Venture Studio & Engineering — Lusaka",
-  description:
-    "Zipangile is a venture studio and engineering firm in Lusaka, Zambia. Scope your idea into an instant quote, book a consultation, and let us build your MVP, platform, or offline-first system.",
+  metadataBase: new URL("https://zipangile.tech"),
+  title: { default: TITLE, template: "%s | Zipangile" },
+  description: DESCRIPTION,
+  alternates: { canonical: "/" },
+  robots: { index: true, follow: true },
   icons: {
     icon: "/icon.svg",
     apple: "/apple-touch-icon.png",
+  },
+  openGraph: {
+    type: "website",
+    siteName: "Zipangile",
+    locale: "en_ZM",
+    url: "https://zipangile.tech",
+    title: TITLE,
+    description: DESCRIPTION,
+    images: [
+      {
+        url: "/og.png",
+        width: 1200,
+        height: 630,
+        alt: "Zipangile — We build digital products that matter.",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
+    images: ["/og.png"],
   },
 };
 
@@ -43,7 +75,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${righteous.variable} ${inter.variable} ${anton.variable} bg-[#0D0716] text-white antialiased`}
+        className={`${righteous.variable} ${inter.variable} ${anton.variable} bg-background text-text antialiased`}
       >
         <SiteShell>{children}</SiteShell>
       </body>

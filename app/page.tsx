@@ -11,7 +11,7 @@ import Footer from "../components/Footer";
  */
 export default function Home() {
   return (
-    <main className="min-h-screen bg-[#0D0716] text-white antialiased">
+    <main className="min-h-svh bg-background text-text antialiased">
       <Hero />
       <Services preview />
       <HowItWorks />

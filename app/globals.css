@@ -2,33 +2,73 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Zipangile design tokens (Phase 2a, design-reels spec).
+ * Colour roles, not hues. Spacing on the 4/8/16/24/32/48 scale.
+ * Type: 16/20/25/31/39 (x1.25), weights 400 + 600 only.
+ * Sobhuza's rule: text on dark backgrounds is white — no grey.
+ * Hierarchy comes from size and weight, never from dimming text.
+ */
 :root {
   --font-inter: 'Inter', system-ui, -apple-system, sans-serif;
   --font-righteous: 'Righteous', system-ui, sans-serif;
   --font-geist-mono: 'Geist Mono', ui-monospace, monospace;
-  --brand-purple: #9721ff;
-  --brand-pink: #ff2e9a;
-  --plum: #0d0716;
-  --card: #190d2b;
+
+  /* Colour roles */
+  --background: #0d0716;
+  --surface: #190d2b;
+  --text: #ffffff;
+  --muted: #ffffff; /* no grey text on dark — see rule above */
+  --accent: #9721ff;
+  --accent-2: #ff2e9a;
+  --divider: rgb(255 255 255 / 0.07); /* dividers at 6-8% */
+  --field-border: rgb(255 255 255 / 0.55); /* >= 3:1 at rest */
+
+  /* Two shadows only, tinted with the plum hue — never neutral grey */
+  --shadow-sm: 0 1px 2px rgb(13 7 22 / 0.6), 0 8px 24px -12px rgb(42 10 77 / 0.8);
+  --shadow-lg: 0 2px 4px rgb(13 7 22 / 0.6), 0 24px 48px -12px rgb(42 10 77 / 0.9);
+
+  /* Motion: press springs back with one small overshoot; expands ease out */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip; /* nothing scrolls sideways */
 }
 
 body {
-  background-color: var(--plum);
-  color: #ffffff;
+  background-color: var(--background);
+  color: var(--text);
   font-family: var(--font-inter);
-  overflow-x: hidden;
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+/* Anchored sections clear the fixed header — it never hides a heading or CTA */
+section[id] {
+  scroll-margin-top: 5.5rem;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* One icon set (Lucide), one stroke width */
+.lucide {
+  stroke-width: 1.5;
 }
 
 .font-display {
   font-family: var(--font-righteous);
   font-weight: 400;
   letter-spacing: 0.01em;
+  line-height: 1.15;
 }
 
 /* Campaign headline voice — heavy condensed all-caps, stacked tight. */
@@ -45,13 +85,12 @@ body {
   display: inline-block;
   background: #ffffff;
   color: var(--box-color, #7c3aed);
-  padding: 0.05em 0.24em 0.0em;
-  /* Optical: Anton's tight line-height needs a touch of bottom air */
+  padding: 0.05em 0.24em 0em;
   margin-bottom: 0.06em;
 }
 
 ::selection {
-  background: #9721ff;
+  background: var(--accent);
   color: #ffffff;
 }
 
@@ -59,130 +98,279 @@ body {
   width: 10px;
   height: 10px;
 }
-
 ::-webkit-scrollbar-track {
-  background: #0d0716;
+  background: var(--background);
 }
-
 ::-webkit-scrollbar-thumb {
   background: #3d1f63;
   border-radius: 5px;
 }
 
-/* ── Simple flat buttons. No gradients, no glow, no lift. ── */
-
-.btn-brand {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  background: #9721ff;
-  color: #ffffff;
-  font-weight: 500;
-  border-radius: 12px;
-  transition: background 0.15s ease;
-}
-.btn-brand:hover {
-  background: #7e1ad9;
+/* Keep the focus ring: 2px ring, 2px offset, a shape change — never shade only */
+:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
 }
 
-.btn-pink {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  background: #ff2e9a;
-  color: #ffffff;
-  font-weight: 500;
-  border-radius: 12px;
-  transition: background 0.15s ease;
-}
-.btn-pink:hover {
-  background: #e01f86;
-}
-
-.btn-white {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  background: #ffffff;
-  color: #0d0716;
-  font-weight: 500;
-  border-radius: 12px;
-  transition: background 0.15s ease;
-}
-.btn-white:hover {
-  background: #f4f4f5;
-}
-
+/*
+ * Premium buttons — a lit object, four shadow layers:
+ * 1px inset top light (white 35%), 2px inset bottom shade (black 20%),
+ * contact shadow, and a glow in the button's own colour.
+ * Press: sink 1px, scale to 95%, layers collapse to one inset shadow,
+ * then spring back with a small overshoot.
+ */
+.btn-brand,
+.btn-pink,
+.btn-white,
 .btn-outline-white {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  min-height: 2.75rem; /* 44px touch target */
+  white-space: nowrap; /* button labels stay on one line */
+  font-weight: 600;
+  border-radius: 0.625rem;
+  transition:
+    transform 0.35s var(--ease-spring),
+    box-shadow 0.15s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+.btn-brand:active,
+.btn-pink:active,
+.btn-white:active,
+.btn-outline-white:active {
+  transform: translateY(1px) scale(0.95);
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.25);
+  transition-duration: 0.08s;
+}
+
+.btn-brand {
+  background: linear-gradient(#a94dff, #9721ff);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 #ffffff59,
+    inset 0 -2px 0 #0003,
+    0 1px 2px #0006,
+    0 8px 24px -6px #9721ff99;
+}
+.btn-brand:hover {
+  background: linear-gradient(#9721ff, #7e1ad9);
+}
+
+.btn-pink {
+  background: linear-gradient(#ff529f, #ff2e9a);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 #ffffff59,
+    inset 0 -2px 0 #0003,
+    0 1px 2px #0006,
+    0 8px 24px -6px #ff2e9a99;
+}
+.btn-pink:hover {
+  background: linear-gradient(#ff2e9a, #e01f86);
+}
+
+.btn-white {
+  background: linear-gradient(#ffffff, #f4f0fa);
+  color: #0d0716;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -2px 0 #0003,
+    0 1px 2px #0006,
+    0 8px 24px -6px rgb(255 255 255 / 0.45);
+}
+.btn-white:hover {
+  background: linear-gradient(#ffffff, #e9e2f5);
+}
+
+.btn-outline-white {
   background: transparent;
   color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  font-weight: 500;
-  border-radius: 12px;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  border: 1px solid rgb(255 255 255 / 0.55);
 }
 .btn-outline-white:hover {
   border-color: #ffffff;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgb(255 255 255 / 0.08);
 }
 
-/* ── Simple flat form fields. Dark well, thin border, white text. ── */
+/*
+ * Chips/pills: full label always visible — nowrap, never clipped by a
+ * fixed circle; long chip rows scroll horizontally instead of truncating.
+ */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  border-radius: 9999px;
+}
+.chip-row {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.chip-row::-webkit-scrollbar {
+  display: none;
+}
 
+/*
+ * Form fields: label outside/above, 44px tall, 16px text (no iOS zoom),
+ * resting border >= 3:1, errors appear after blur (wired in components).
+ */
 .field-label {
   display: block;
   font-family: ui-monospace, monospace;
-  font-size: 11px;
+  font-size: 0.75rem;
+  font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: #ffffff;
-  margin-bottom: 10px;
+  margin-bottom: 0.5rem;
 }
 
 .field {
   width: 100%;
-  background: #0d0716;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 12px;
+  min-height: 2.75rem;
+  background: var(--background);
+  border: 1px solid var(--field-border);
+  border-radius: 0.5rem; /* inner radius: card 24 - padding 16 = 8 */
   color: #ffffff;
+  font-size: 1rem;
+  line-height: 1.5;
   transition: border-color 0.15s ease;
 }
 .field::placeholder {
-  color: rgba(255, 255, 255, 0.55);
+  color: rgb(255 255 255 / 0.65);
 }
 .field:hover {
-  border-color: rgba(255, 255, 255, 0.35);
+  border-color: rgb(255 255 255 / 0.75);
 }
 .field:focus {
-  outline: none;
-  border-color: #9721ff;
+  border-color: var(--accent);
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
 }
-/* Select dropdown options stay readable on dark */
+.field[aria-invalid='true'] {
+  border-color: var(--accent-2);
+}
 .field option {
-  background: #0d0716;
+  background: var(--background);
   color: #ffffff;
 }
 
-/* Light, single-purpose fade for wizard step switches — not a "look". */
+.field-error {
+  color: #ff7cc0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin-top: 0.5rem;
+}
+
+/* Cards: surface fill groups before borders do; one shadow token */
+.card {
+  background: var(--surface);
+  border-radius: 1.5rem;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Skeleton: greyscale clone of the final layout, exact geometry, 0px shift */
+.skeleton {
+  background: rgb(255 255 255 / 0.08);
+  border-radius: 0.5rem;
+  animation: skeleton-pulse 1.6s ease-in-out infinite;
+}
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* Wizard step switch: ease-out expand timing, fade as one group */
 @keyframes step-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 .step-fade {
-  animation: step-fade 0.2s ease;
+  animation: step-fade 0.35s var(--ease-out);
+}
+
+/* Failure rolls back out loud: 300ms shake + named inline error */
+@keyframes shake {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateX(-0.375rem);
+  }
+  75% {
+    transform: translateX(0.375rem);
+  }
+}
+.shake {
+  animation: shake 0.3s ease;
+}
+
+/* Success: draw the ring, then the tick — 470ms total, sequential */
+.success-mark .ring {
+  stroke-dasharray: 151;
+  stroke-dashoffset: 151;
+  animation: draw-ring 0.3s var(--ease-out) forwards;
+}
+.success-mark .tick {
+  stroke-dasharray: 36;
+  stroke-dashoffset: 36;
+  animation: draw-tick 0.17s var(--ease-out) 0.3s forwards;
+}
+@keyframes draw-ring {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes draw-tick {
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .step-fade {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .step-fade,
+  .shake,
+  .skeleton {
     animation: none;
+  }
+  .success-mark .ring,
+  .success-mark .tick {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+  .btn-brand:active,
+  .btn-pink:active,
+  .btn-white:active,
+  .btn-outline-white:active {
+    transform: none;
   }
 }

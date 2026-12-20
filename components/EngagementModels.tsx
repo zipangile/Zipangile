@@ -55,10 +55,10 @@ export default function EngagementModels() {
   };
 
   return (
-    <section id="models" className="py-28 md:py-40 bg-[#0D0716] relative px-6 border-t border-white/10">
+    <section id="models" className="relative border-t border-divider bg-background px-6 py-24 md:py-32">
       <div className="max-w-7xl mx-auto">
-        <div className="mb-16 md:mb-20">
-          <p className="font-mono text-xs text-[#3B82F6] tracking-[0.3em] uppercase mb-5">
+        <div className="mb-16">
+          <p className="mb-4 font-mono text-caption uppercase tracking-[0.3em] text-[#3B82F6]">
             ENGAGEMENT MODELS
           </p>
           <CampaignHeadline
@@ -69,7 +69,7 @@ export default function EngagementModels() {
             ]}
             className="text-3xl md:text-6xl max-w-3xl"
           />
-          <p className="text-base md:text-lg text-white leading-relaxed mt-6 max-w-2xl">
+          <p className="mt-8 max-w-[66ch] text-body text-white md:text-lead">
             No inflated promises, no hidden meters. Pick the shape that fits
             where you are — every engagement starts with a conversation.
           </p>
@@ -81,13 +81,13 @@ export default function EngagementModels() {
             return (
               <div
                 key={m.name}
-                className={`rounded-2xl p-8 md:p-10 flex flex-col ${
-                  m.featured ? "bg-[#9721FF]" : "bg-[#190D2B] border-t-4"
+                className={`flex flex-col rounded-3xl p-8 shadow-sm ${
+                  m.featured ? "bg-[#9721FF]" : "bg-surface border-t-4"
                 }`}
                 style={m.featured ? undefined : { borderTopColor: m.accent }}
               >
                 {m.featured && (
-                  <div className="self-start font-mono text-[10px] tracking-[0.2em] uppercase text-[#9721FF] bg-white rounded-full px-3 py-1 mb-8">
+                  <div className="chip mb-8 self-start bg-white px-4 py-2 font-mono text-caption font-semibold uppercase tracking-[0.2em] text-[#9721FF]">
                     Most common
                   </div>
                 )}
@@ -99,20 +99,20 @@ export default function EngagementModels() {
                 >
                   <Icon className="w-6 h-6 text-white" />
                 </div>
-                <p className="font-mono text-[10px] text-white uppercase tracking-[0.25em] mb-3">
+                <p className="mb-4 whitespace-nowrap font-mono text-caption uppercase tracking-[0.25em] text-white">
                   {m.tag}
                 </p>
-                <h3 className="text-xl md:text-2xl font-bold text-white mb-3 font-sans tracking-tight">
+                <h3 className="mb-4 text-lead font-semibold tracking-tight text-white md:text-title">
                   {m.name}
                 </h3>
-                <p className="text-sm text-white font-medium mb-4">{m.headline}</p>
-                <p className="text-sm text-white leading-relaxed mb-8">
+                <p className="mb-4 font-semibold text-white">{m.headline}</p>
+                <p className="mb-8 text-white">
                   {m.body}
                 </p>
                 <ul className="space-y-3 mb-10">
                   {m.points.map((pt) => (
-                    <li key={pt} className="flex items-start gap-3 text-sm text-white">
-                      <span className="mt-[7px] h-1 w-1 rounded-full bg-white shrink-0" />
+                    <li key={pt} className="flex items-start gap-3 text-white">
+                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-white" />
                       {pt}
                     </li>
                   ))}
@@ -120,7 +120,7 @@ export default function EngagementModels() {
                 {m.flow.kind === "email" ? (
                   <a
                     href={flowHref(m)}
-                    className={`mt-auto inline-flex items-center gap-2 text-sm rounded-lg px-5 py-3 font-medium ${
+                    className={`mt-auto px-6 py-4 text-body ${
                       m.featured ? "btn-white" : "btn-outline-white"
                     }`}
                   >
@@ -132,7 +132,7 @@ export default function EngagementModels() {
                     onClick={() => {
                       window.location.href = flowHref(m);
                     }}
-                    className={`mt-auto inline-flex items-center gap-2 text-sm rounded-lg px-5 py-3 font-medium ${
+                    className={`mt-auto px-6 py-4 text-body ${
                       m.featured ? "btn-white" : "btn-outline-white"
                     }`}
                   >
