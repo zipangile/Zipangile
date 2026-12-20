@@ -43,6 +43,12 @@ export default function Footer() {
             Zipangile Digital Media Services &copy; {new Date().getFullYear()} · Lusaka, Zambia
           </div>
           <Link
+            href="/showcase"
+            className="inline-flex min-h-11 items-center text-caption font-mono text-white tracking-[0.2em] uppercase underline underline-offset-4"
+          >
+            Showcase
+          </Link>
+          <Link
             href="/terms"
             className="inline-flex min-h-11 items-center text-caption font-mono text-white tracking-[0.2em] uppercase underline underline-offset-4"
           >

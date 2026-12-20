@@ -5,7 +5,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 
+// Hick's law: four links + the CTA keeps the choice set at five.
 const LINKS = [
+  { label: "Showcase", href: "/showcase" },
   { label: "Quote", href: "/quote" },
   { label: "Services", href: "/services" },
   { label: "Book", href: "/book" },

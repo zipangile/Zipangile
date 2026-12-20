@@ -4,7 +4,7 @@ export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = "https://zipangile.tech";
-  return ["/", "/services", "/quote", "/book", "/apply", "/terms"].map(
+  return ["/", "/showcase", "/services", "/quote", "/book", "/apply", "/terms"].map(
     (path) => ({
       url: `${base}${path}`,
       changeFrequency: "monthly" as const,
