@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { ArrowRight, Copy, Loader2, Handshake } from "lucide-react";
 import SuccessMark from "./SuccessMark";
 import { useToast } from "./Toasts";
@@ -31,10 +31,21 @@ type FormState = {
 
 function makeReference() {
   const chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  const buf = new Uint32Array(6);
+  crypto.getRandomValues(buf);
   let s = "";
-  for (let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
+  for (let i = 0; i < 6; i++) s += chars[buf[i] % chars.length];
   return `ZA-${s}`;
 }
+
+const isHttpUrl = (v: string) => {
+  try {
+    const u = new URL(v);
+    return u.protocol === "https:" || u.protocol === "http:";
+  } catch {
+    return false;
+  }
+};
 
 export default function EquityApplicationForm() {
   const [form, setForm] = useState<FormState>({
@@ -53,6 +64,7 @@ export default function EquityApplicationForm() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [reference, setReference] = useState<string | null>(null);
+  const pendingRef = useRef<string | null>(null);
 
   const toast = useToast();
 
@@ -73,6 +85,8 @@ export default function EquityApplicationForm() {
       return "Give us a few sentences so we can take you seriously.";
     if (k === "needs" && !value.trim())
       return "Tell us what you need from Zipangile.";
+    if ((k === "website" || k === "deck") && value.trim() && !isHttpUrl(value.trim()))
+      return "Please paste a full http(s) link.";
     return undefined;
   }
 
@@ -117,23 +131,41 @@ export default function EquityApplicationForm() {
     if (!validate()) return;
     setSubmitting(true);
     setSubmitError(null);
-    const ref = makeReference();
+    const ref = pendingRef.current ?? (pendingRef.current = makeReference());
     try {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 60000);
       const resp = await fetch(EQUITY_APPLICATION_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, reference: ref }),
+        body: JSON.stringify({
+          name: form.name.trim().slice(0, 120),
+          contact: form.contact.trim().slice(0, 160),
+          startup: form.startup.trim().slice(0, 160),
+          website: form.website.trim().slice(0, 500),
+          stage: STAGES.some((s) => s.id === form.stage) ? form.stage : "",
+          pitch: form.pitch.trim().slice(0, 4000),
+          traction: form.traction.trim().slice(0, 2000),
+          needs: form.needs.trim().slice(0, 2000),
+          deck: form.deck.trim().slice(0, 500),
+          notes: form.notes.trim().slice(0, 2000),
+          reference: ref,
+        }),
         signal: ctrl.signal,
       }).finally(() => clearTimeout(timer));
       const data = await resp.json().catch(() => ({}));
       if (!resp.ok || !data.ok) {
         throw new Error(
-          data.error || "The application service didn't respond. Please try again."
+          (typeof data.error === "string" && data.error.slice(0, 300)) ||
+            "The application service didn't respond. Please try again."
         );
       }
-      setReference(data.reference || ref);
+      pendingRef.current = null;
+      setReference(
+        typeof data.reference === "string" && /^ZA-[A-Z2-9]{6}$/.test(data.reference)
+          ? data.reference
+          : ref
+      );
     } catch (err) {
       const msg =
         err instanceof Error && err.name === "AbortError"
@@ -249,6 +281,7 @@ export default function EquityApplicationForm() {
                 aria-invalid={errors.name ? true : undefined}
                 aria-describedby={errors.name ? "eq-name-error" : undefined}
                 placeholder="e.g. Mutinta Phiri"
+                maxLength={120}
                 autoComplete="name"
               />
               {errors.name && (
@@ -268,6 +301,7 @@ export default function EquityApplicationForm() {
                 aria-invalid={errors.contact ? true : undefined}
                 aria-describedby={errors.contact ? "eq-contact-error" : undefined}
                 placeholder="you@startup.com / +260..."
+                maxLength={160}
                 autoComplete="email"
                 inputMode="email"
               />
@@ -295,6 +329,7 @@ export default function EquityApplicationForm() {
                 aria-invalid={errors.startup ? true : undefined}
                 aria-describedby={errors.startup ? "eq-startup-error" : undefined}
                 placeholder="e.g. AgroLink"
+                maxLength={160}
                 autoComplete="organization"
               />
               {errors.startup && (
@@ -310,6 +345,8 @@ export default function EquityApplicationForm() {
                 className={inputCls}
                 value={form.website}
                 onChange={set("website")}
+                onBlur={blur("website")}
+                maxLength={500}
                 placeholder="https://…"
                 type="url"
                 inputMode="url"
@@ -407,6 +444,8 @@ export default function EquityApplicationForm() {
               className={inputCls}
               value={form.deck}
               onChange={set("deck")}
+              onBlur={blur("deck")}
+              maxLength={500}
               placeholder="Google Drive, Dropbox, DocSend…"
               type="url"
               inputMode="url"

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { CalendarCheck, Copy, Loader2, ArrowRight, ReceiptText } from "lucide-react";
 import SuccessMark from "./SuccessMark";
 import { useToast } from "./Toasts";
@@ -41,12 +41,21 @@ type FormState = {
   notes: string;
 };
 
-type Booking = FormState & { reference: string; createdAt: string };
+/* Only what the confirmation panel needs is persisted — never name/notes. */
+type Booking = {
+  contact: string;
+  service: string;
+  date: string;
+  reference: string;
+  createdAt: string;
+};
 
 function makeReference() {
   const chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  const buf = new Uint32Array(6);
+  crypto.getRandomValues(buf);
   let s = "";
-  for (let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
+  for (let i = 0; i < 6; i++) s += chars[buf[i] % chars.length];
   return `ZQ-${s}`;
 }
 
@@ -63,13 +72,30 @@ export default function BookingForm() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [booking, setBooking] = useState<Booking | null>(null);
   const [quote, setQuote] = useState<SavedQuote | null>(null);
+  /* One reference per submission attempt-chain: a retry after a timeout
+     reuses it, so the Hub/team can spot a duplicate instead of double-booking. */
+  const pendingRef = useRef<string | null>(null);
 
   const today = new Date().toISOString().split("T")[0];
 
   useEffect(() => {
     try {
       const saved = localStorage.getItem("zipangile-booking");
-      if (saved) setBooking(JSON.parse(saved));
+      if (saved) {
+        const b = JSON.parse(saved) as Partial<Booking>;
+        const created = typeof b.createdAt === "string" ? Date.parse(b.createdAt) : NaN;
+        if (
+          typeof b.contact === "string" && b.contact.length <= 160 &&
+          typeof b.service === "string" && SERVICE_OPTIONS.includes(b.service) &&
+          typeof b.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(b.date) &&
+          typeof b.reference === "string" && /^ZQ-[A-Z2-9]{6}$/.test(b.reference) &&
+          Number.isFinite(created) && Date.now() - created <= 90 * 864e5
+        ) {
+          setBooking(b as Booking);
+        } else {
+          localStorage.removeItem("zipangile-booking");
+        }
+      }
     } catch {
       /* ignore */
     }
@@ -151,7 +177,7 @@ export default function BookingForm() {
       quote && !form.notes.includes(quote.reference)
         ? `[Quote ${quote.reference}: ${quote.breakdown.baseLabel}, ${formatZMW(quote.breakdown.low)}–${formatZMW(quote.breakdown.high)}] ${form.notes}`.trim()
         : form.notes;
-    const reference = makeReference();
+    const reference = pendingRef.current ?? (pendingRef.current = makeReference());
     try {
       // The Hub wakes from sleep on first traffic — allow a generous timeout.
       const ctrl = new AbortController();
@@ -159,19 +185,33 @@ export default function BookingForm() {
       const resp = await fetch(HUB_BOOKING_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, notes: notesWithQuote, reference }),
+        body: JSON.stringify({
+          name: form.name.trim().slice(0, 120),
+          contact: form.contact.trim().slice(0, 160),
+          service: SERVICE_OPTIONS.includes(form.service) ? form.service : SERVICE_OPTIONS[0],
+          date: form.date,
+          notes: notesWithQuote.slice(0, 2000),
+          reference,
+        }),
         signal: ctrl.signal,
       }).finally(() => clearTimeout(timer));
       const data = await resp.json().catch(() => ({}));
       if (!resp.ok || !data.ok) {
         throw new Error(
-          data.error || "The booking service didn't respond. Please try again."
+          (typeof data.error === "string" && data.error.slice(0, 300)) ||
+            "The booking service didn't respond. Please try again."
         );
       }
+      pendingRef.current = null;
       const b: Booking = {
-        ...form,
-        notes: notesWithQuote,
-        reference: data.reference || reference,
+        contact: form.contact.trim(),
+        service: form.service,
+        date: form.date,
+        /* external response is untrusted: only accept the expected format */
+        reference:
+          typeof data.reference === "string" && /^ZQ-[A-Z2-9]{6}$/.test(data.reference)
+            ? data.reference
+            : reference,
         createdAt: new Date().toISOString(),
       };
       try {
@@ -317,6 +357,7 @@ export default function BookingForm() {
                   aria-invalid={errors.name ? true : undefined}
                   aria-describedby={errors.name ? "bk-name-error" : undefined}
                   placeholder="e.g. Chanda Mwila"
+                  maxLength={120}
                   className={inputCls}
                 />
                 {errors.name && (
@@ -338,6 +379,7 @@ export default function BookingForm() {
                   aria-invalid={errors.contact ? true : undefined}
                   aria-describedby={errors.contact ? "bk-contact-error" : undefined}
                   placeholder="you@example.com or 0977 123 456"
+                  maxLength={160}
                   className={inputCls}
                 />
                 {errors.contact && (
@@ -395,6 +437,7 @@ export default function BookingForm() {
                 onChange={set("notes")}
                 rows={4}
                 placeholder="A sentence or two about your idea, problem, or what you'd like the session to cover."
+                maxLength={2000}
                 className={`${inputCls} resize-y`}
               />
             </div>

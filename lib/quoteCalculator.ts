@@ -96,8 +96,10 @@ export function formatZMW(n: number): string {
 
 export function makeQuoteReference(): string {
   const chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  const buf = new Uint32Array(6);
+  crypto.getRandomValues(buf);
   let s = "";
-  for (let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
+  for (let i = 0; i < 6; i++) s += chars[buf[i] % chars.length];
   return `ZQ-${s}`;
 }
 
@@ -129,7 +131,40 @@ export function saveQuote(q: Omit<SavedQuote, "reference" | "createdAt">): Saved
 export function loadQuote(): SavedQuote | null {
   try {
     const raw = localStorage.getItem("zipangile-quote");
-    return raw ? (JSON.parse(raw) as SavedQuote) : null;
+    if (!raw) return null;
+    const q = JSON.parse(raw) as Partial<SavedQuote>;
+    /* localStorage is attacker/user-editable: never trust stored prices.
+       Validate every field against the allowlists and RECOMPUTE the
+       breakdown, so a tampered quote cannot understate the estimate
+       that gets attached to a booking. */
+    const category = CATEGORIES.find((c) => c.id === q.category)?.id;
+    const timeline = TIMELINES.find((t) => t.id === q.timeline)?.id;
+    const created = typeof q.createdAt === "string" ? Date.parse(q.createdAt) : NaN;
+    if (
+      !category ||
+      !timeline ||
+      typeof q.reference !== "string" ||
+      !/^ZQ-[A-Z2-9]{6}$/.test(q.reference) ||
+      !Array.isArray(q.featureIds) ||
+      !Number.isFinite(created) ||
+      Date.now() - created > 90 * 864e5
+    ) {
+      localStorage.removeItem("zipangile-quote");
+      return null;
+    }
+    const featureIds = q.featureIds.filter(
+      (id): id is string =>
+        typeof id === "string" && FEATURES.some((f) => f.id === id)
+    );
+    return {
+      reference: q.reference,
+      createdAt: q.createdAt as string,
+      idea: typeof q.idea === "string" ? q.idea.slice(0, 500) : "",
+      category,
+      featureIds,
+      timeline,
+      breakdown: calculateQuote(category, featureIds, timeline),
+    };
   } catch {
     return null;
   }
