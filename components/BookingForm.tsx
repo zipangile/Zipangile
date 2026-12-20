@@ -442,7 +442,8 @@ export default function BookingForm() {
               />
             </div>
 
-            <button
+            <p className="text-sm text-white/80">We use these details only to respond to and prepare for your booking, as explained in our <a href="/privacy" className="underline underline-offset-4">privacy notice</a>.</p>
+              <button
               type="submit"
               disabled={submitting}
               className="btn-brand w-full px-8 py-4 text-lead disabled:opacity-60"

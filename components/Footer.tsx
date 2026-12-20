@@ -49,6 +49,12 @@ export default function Footer() {
             Showcase
           </Link>
           <Link
+            href="/privacy"
+            className="inline-flex min-h-11 items-center text-caption font-mono text-white tracking-[0.2em] uppercase underline underline-offset-4"
+          >
+            Privacy notice
+          </Link>
+          <Link
             href="/terms"
             className="inline-flex min-h-11 items-center text-caption font-mono text-white tracking-[0.2em] uppercase underline underline-offset-4"
           >

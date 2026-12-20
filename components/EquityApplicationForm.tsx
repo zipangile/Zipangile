@@ -469,7 +469,8 @@ export default function EquityApplicationForm() {
             <p className="field-error mb-6" role="alert">{submitError}</p>
           )}
 
-          <button
+          <p className="text-sm text-white/80">We use this application only to assess it and contact you about it, as explained in our <a href="/privacy" className="underline underline-offset-4">privacy notice</a>.</p>
+              <button
             type="submit"
             disabled={submitting}
             className="btn-brand w-full px-8 py-4 text-lead disabled:opacity-60"
