@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 const SECTIONS: { title: string; body: string[] }[] = [
   {
     title: "Who is responsible",
-    body: ["Last updated 21 December 2026. This website is operated by Zipangile Digital Media Services, Lusaka, Zambia (\u201cwe\u201d). This notice explains how we handle personal data under Zambia's Data Protection Act No. 3 of 2021 and, where it applies to people in the EU/EEA, the GDPR. Privacy contact: consult@zipangile.tech or 0976 557 502 \u2014 put \u201cPrivacy request\u201d in the subject line."],
+    body: ["Last updated 21 December 2026. This website is operated by Zipangile Digital Media Services, Lusaka, Zambia (\u201cwe\u201d). This notice explains how we handle personal data under Zambia's Data Protection Act No. 3 of 2021 and, where it applies to people in the EU/EEA, the GDPR. Privacy contact: privacy@zipangile.tech or 0976 557 502 \u2014 put \u201cPrivacy request\u201d in the subject line."],
   },
   {
     title: "What we collect and why",
@@ -32,7 +32,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
   },
   {
     title: "Your rights",
-    body: ["You may ask for access to, correction, export (portability), restriction or deletion of your personal data, object to processing, and withdraw consent where we relied on it. Email consult@zipangile.tech; we may need to verify your identity, and some records may have to be kept where the law requires. We aim to respond within 30 days. You may also complain to Zambia's Office of the Data Protection Commissioner, and \u2014 if GDPR applies to you \u2014 to your local EU/EEA supervisory authority."],
+    body: ["You may ask for access to, correction, export (portability), restriction or deletion of your personal data, object to processing, and withdraw consent where we relied on it. Email privacy@zipangile.tech; we may need to verify your identity, and some records may have to be kept where the law requires. We aim to respond within 30 days. You may also complain to Zambia's Office of the Data Protection Commissioner, and \u2014 if GDPR applies to you \u2014 to your local EU/EEA supervisory authority."],
   },
   {
     title: "Security and changes",
