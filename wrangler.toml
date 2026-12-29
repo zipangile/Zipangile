@@ -1,0 +1,11 @@
+# Zipangile marketing site — Cloudflare Workers Static Assets (preview branch).
+# Source is the exact Next.js static export (output:'export', v2.4.4).
+# NO custom domain / routes here: preview on workers.dev only until Sobhuza
+# approves DNS cutover. Booking/equity forms still POST to the Hub.
+name = "zipangile-preview"
+compatibility_date = "2026-12-01"
+workers_dev = true
+[assets]
+directory = "./out"
+html_handling = "auto-trailing-slash"
+not_found_handling = "404-page"
