@@ -140,8 +140,8 @@ const CLIENT_WORK: Work[] = [
     chips: ["Charity website", "Content-managed"],
     image: "/images/showcase/kindline.jpg",
     imageAlt: "Kindline Care Foundation logo",
-    href: "https://kindlinecare.fly.dev",
-    hrefLabel: "kindlinecare.fly.dev",
+    href: "https://kindlinecare.org",
+    hrefLabel: "kindlinecare.org",
   },
   {
     name: "Mirriam Banda Hope Foundation",
@@ -150,8 +150,8 @@ const CLIENT_WORK: Work[] = [
     chips: ["Foundation website", "Donations-ready"],
     image: "/images/showcase/mbhf.jpg",
     imageAlt: "Mirriam Banda Hope Foundation community photograph",
-    href: "https://mbhf-website.fly.dev",
-    hrefLabel: "mbhf-website.fly.dev",
+    href: "https://mbhopefoundation.org",
+    hrefLabel: "mbhopefoundation.org",
   },
   {
     name: "Hermes Drones",
